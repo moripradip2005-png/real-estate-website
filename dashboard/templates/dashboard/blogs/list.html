@@ -1,0 +1,39 @@
+{% extends 'dashboard/base.html' %}
+
+{% block page_title %}Blog Management{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <form method="get"><input type="text" name="q" class="form-control form-control-sm" placeholder="Search blogs..." value="{{ request.GET.q }}"></form>
+    <a href="{% url 'dashboard:blog_add' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Blog</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <table class="table table-hover align-middle" id="dataTable">
+            <thead>
+                <tr><th>Image</th><th>Title</th><th>Status</th><th>Created</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for blog in blogs %}
+                <tr>
+                    <td>
+                        {% if blog.image %}<img src="{{ blog.image.url }}" width="50" height="40" class="rounded object-fit-cover" alt="">
+                        {% else %}<i class="bi bi-image text-muted fs-4"></i>{% endif %}
+                    </td>
+                    <td class="fw-semibold">{{ blog.title }}</td>
+                    <td>{% if blog.is_published %}<span class="badge bg-success">Published</span>{% else %}<span class="badge bg-warning text-dark">Draft</span>{% endif %}</td>
+                    <td><small>{{ blog.created_at|date:"M d, Y" }}</small></td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <a href="{% url 'dashboard:blog_edit' blog.pk %}" class="btn btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                            <button class="btn btn-outline-danger btn-delete" data-url="{% url 'dashboard:blog_delete' blog.pk %}" data-name="{{ blog.title }}"><i class="bi bi-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

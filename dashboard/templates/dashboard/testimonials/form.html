@@ -1,0 +1,33 @@
+{% extends 'dashboard/base.html' %}
+
+{% block page_title %}{% if object %}Edit{% else %}Add{% endif %} Testimonial{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data" class="ajax-form" data-redirect="{% url 'dashboard:testimonial_list' %}">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6"><label class="form-label">Name *</label>{{ form.name }}</div>
+                        <div class="col-md-6"><label class="form-label">Designation</label>{{ form.designation }}</div>
+                        <div class="col-md-6"><label class="form-label">Company</label>{{ form.company }}</div>
+                        <div class="col-md-6"><label class="form-label">Rating (1-5)</label>{{ form.rating }}</div>
+                        <div class="col-12"><label class="form-label">Review *</label>{{ form.content }}</div>
+                        <div class="col-md-6"><label class="form-label">Photo</label>{{ form.image }}</div>
+                        <div class="col-md-6"><label class="form-label">Order</label>{{ form.order }}</div>
+                        <div class="col-12">
+                            <div class="form-check">{{ form.is_active }}<label class="form-check-label">Active</label></div>
+                        </div>
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Save</button>
+                        <a href="{% url 'dashboard:testimonial_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

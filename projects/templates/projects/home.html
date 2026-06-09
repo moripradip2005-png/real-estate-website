@@ -1,0 +1,369 @@
+{% extends 'projects/base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- ===== HERO CAROUSEL (Dynamic from DB) ===== -->
+<section class="hero-carousel-section" aria-label="Hero Banner">
+    <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="4000" data-bs-pause="false">
+        {% if hero_slides %}
+        <div class="carousel-indicators">
+            {% for slide in hero_slides %}
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="{{ forloop.counter0 }}" {% if forloop.first %}class="active" aria-current="true"{% endif %} aria-label="Slide {{ forloop.counter }}"></button>
+            {% endfor %}
+        </div>
+        <div class="carousel-inner">
+            {% for slide in hero_slides %}
+            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                <div class="hero-slide-bg">
+                    <picture>
+                        <img src="{{ slide.image.url }}" alt="{{ slide.title }}" class="hero-slide-img" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}" decoding="async">
+                    </picture>
+                    <div class="hero-slide-overlay"></div>
+                </div>
+                <div class="carousel-caption hero-caption">
+                    <div class="container">
+                        <div class="col-lg-7 text-start">
+                            <span class="hero-tag" data-aos="fade-down">BUILDING DREAMS</span>
+                            <h1 class="hero-heading" data-aos="fade-up" data-aos-delay="100">{{ slide.title }}</h1>
+                            {% if slide.subtitle %}
+                            <p class="hero-desc" data-aos="fade-up" data-aos-delay="200">{{ slide.subtitle }}</p>
+                            {% endif %}
+                            <div class="hero-cta" data-aos="fade-up" data-aos-delay="300">
+                                <a href="{{ slide.button_link }}" class="btn btn-gold btn-lg me-2 mb-2">
+                                    {{ slide.button_text }} <i class="bi bi-arrow-right ms-1"></i>
+                                </a>
+                                {% if slide.secondary_button_text %}
+                                <a href="{{ slide.secondary_button_link }}" class="btn btn-outline-hero btn-lg mb-2">{{ slide.secondary_button_text }}</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <!-- Fallback slides when no DB entries -->
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+        </div>
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <div class="hero-slide-bg">
+                    <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=1920&q=80" alt="Premier Builders" class="hero-slide-img" loading="eager">
+                    <div class="hero-slide-overlay"></div>
+                </div>
+                <div class="carousel-caption hero-caption">
+                    <div class="container text-start">
+                        <span class="hero-tag">BUILDING DREAMS</span>
+                        <h1 class="hero-heading">Building Better <span class="text-gold">Futures</span></h1>
+                        <p class="hero-desc">{{ site_settings.tagline|default:"Crafting premium residential and commercial spaces that redefine modern living." }}</p>
+                        <div class="hero-cta">
+                            <a href="{% url 'projects:project_list' %}" class="btn btn-gold btn-lg me-2">Explore Projects <i class="bi bi-arrow-right ms-1"></i></a>
+                            <a href="{% url 'projects:contact' %}" class="btn btn-outline-hero btn-lg">Contact Us</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <div class="hero-slide-bg">
+                    <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=1920&q=80" alt="Luxury Living" class="hero-slide-img" loading="lazy">
+                    <div class="hero-slide-overlay"></div>
+                </div>
+                <div class="carousel-caption hero-caption">
+                    <div class="container text-start">
+                        <span class="hero-tag">PREMIUM LIVING</span>
+                        <h1 class="hero-heading">Luxury <span class="text-gold">Redefined</span></h1>
+                        <p class="hero-desc">Experience world-class amenities and timeless architecture.</p>
+                        <div class="hero-cta">
+                            <a href="{% url 'projects:project_list' %}?status=ongoing" class="btn btn-gold btn-lg me-2">View Ongoing <i class="bi bi-arrow-right ms-1"></i></a>
+                            <a href="tel:{{ site_settings.phone }}" class="btn btn-outline-hero btn-lg">Call Now</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        <button class="carousel-control-prev hero-control" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <i class="bi bi-chevron-left"></i><span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next hero-control" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <i class="bi bi-chevron-right"></i><span class="visually-hidden">Next</span>
+        </button>
+    </div>
+
+    <!-- Stats Bar (overlaps hero) -->
+    <div class="stats-bar">
+        <div class="container">
+            <div class="row g-0">
+                <div class="col-6 col-lg-3">
+                    <div class="stats-item"><i class="bi bi-award"></i><h3 class="stat-num" data-count="25">0</h3><span>Years Experience</span></div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="stats-item"><i class="bi bi-buildings"></i><h3 class="stat-num" data-count="{{ total_projects|default:150 }}">0</h3><span>Projects Completed</span></div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="stats-item"><i class="bi bi-people"></i><h3 class="stat-num" data-count="5000">0</h3><span>Happy Families</span></div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="stats-item"><i class="bi bi-geo-alt"></i><h3 class="stat-num stat-text">Ahmedabad</h3><span>Gujarat, India</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== ABOUT + FEATURED PROJECTS ===== -->
+<section class="about-featured-section py-5">
+    <div class="container py-lg-4">
+        <div class="row g-5">
+            <!-- About -->
+            <div class="col-lg-5" data-aos="fade-right">
+                <div class="section-label"><span class="gold-line"></span> WELCOME TO {{ site_settings.company_name|upper }}</div>
+                <h2 class="section-heading">Building Trust.<br>Creating <span class="text-gold">Landmarks.</span></h2>
+                <p class="section-desc">
+                    {% if site_settings.about_text %}{{ site_settings.about_text|truncatewords:45 }}
+                    {% else %}With over two decades of excellence in Ahmedabad, Gujarat, we deliver premium residential and commercial projects that stand as landmarks of quality, innovation, and trust.{% endif %}
+                </p>
+                <div class="about-features row g-3 mb-4">
+                    <div class="col-6"><div class="about-feat"><i class="bi bi-shield-check"></i><span>Quality Construction</span></div></div>
+                    <div class="col-6"><div class="about-feat"><i class="bi bi-clock"></i><span>Timely Delivery</span></div></div>
+                    <div class="col-6"><div class="about-feat"><i class="bi bi-palette"></i><span>Modern Design</span></div></div>
+                    <div class="col-6"><div class="about-feat"><i class="bi bi-heart"></i><span>Customer Satisfaction</span></div></div>
+                </div>
+                <a href="{% url 'projects:about' %}" class="btn btn-navy">Read More About Us <i class="bi bi-arrow-right ms-1"></i></a>
+            </div>
+            <!-- Featured Projects Swiper -->
+            <div class="col-lg-7" data-aos="fade-left">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="featured-title mb-0">Our Featured Projects</h3>
+                    <a href="{% url 'projects:project_list' %}" class="view-all-link">View All Projects <i class="bi bi-arrow-right"></i></a>
+                </div>
+                <div class="swiper featuredSwiper">
+                    <div class="swiper-wrapper">
+                        {% for project in featured_projects %}
+                        <div class="swiper-slide">
+                            <div class="featured-card">
+                                <div class="featured-card-img">
+                                    {% if project.featured_image %}
+                                    <img src="{{ project.featured_image.url }}" alt="{{ project.title }}" loading="lazy">
+                                    {% else %}
+                                    <div class="img-placeholder"><i class="bi bi-building"></i></div>
+                                    {% endif %}
+                                    <span class="status-pill status-{{ project.status }}">{{ project.get_status_display }}</span>
+                                </div>
+                                <div class="featured-card-body">
+                                    <h5>{{ project.title }}</h5>
+                                    <p class="location"><i class="bi bi-geo-alt"></i> {{ project.location }}, {{ project.city }}</p>
+                                    <p class="details">{{ project.get_property_type_display }}{% if project.area_sqft %} · {{ project.area_sqft }}{% endif %}</p>
+                                    <a href="{{ project.get_absolute_url }}" class="featured-link">View Details <i class="bi bi-arrow-right"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="swiper-slide"><div class="featured-card p-4 text-center text-muted">Projects coming soon</div></div>
+                        {% endfor %}
+                    </div>
+                    <div class="swiper-button-next featured-next"></div>
+                    <div class="swiper-button-prev featured-prev"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== DIRECTORS ===== -->
+{% include 'projects/partials/directors_section.html' %}
+
+<!-- ===== PROJECTS GRID (reference layout) ===== -->
+<section class="projects-grid-section py-5 bg-cream" id="projects">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <div class="section-label justify-content-center"><span class="gold-line"></span> OUR PORTFOLIO</div>
+            <h2 class="section-heading">Explore Our <span class="text-gold">Projects</span></h2>
+        </div>
+
+        <div class="project-filters mb-5" data-aos="fade-up" id="primaryFilters">
+            <button type="button" class="filter-pill active" data-filter="all">All</button>
+            <button type="button" class="filter-pill" data-filter="residential">Residential</button>
+            <button type="button" class="filter-pill" data-filter="commercial">Commercial</button>
+            <button type="button" class="filter-pill" data-filter="ongoing">Ongoing</button>
+            <button type="button" class="filter-pill" data-filter="completed">Completed</button>
+        </div>
+
+        <div class="row g-4" id="projectGrid">
+            {% for project in all_projects %}
+            <div class="col-md-6 col-lg-4 project-item" data-type="{{ project.property_type }}" data-status="{{ project.status }}" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:0 }}0">
+                {% include 'projects/partials/project_card.html' %}
+            </div>
+            {% empty %}
+            <div class="col-12 no-results-msg">No projects available at the moment.</div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ===== UPCOMING PROJECTS ===== -->
+<section class="upcoming-section py-5" id="upcoming">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <div class="section-label justify-content-center"><span class="gold-line"></span> COMING SOON</div>
+            <h2 class="section-heading">Upcoming <span class="text-gold">Projects</span></h2>
+            <p class="section-subtitle">Exclusive new launches in Ahmedabad, Gujarat</p>
+        </div>
+        <div class="row g-4">
+            {% for project in upcoming_projects %}
+            <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+                <div class="upcoming-card">
+                    <div class="upcoming-card-img">
+                        {% if project.featured_image %}
+                        <img src="{{ project.featured_image.url }}" alt="{{ project.title }}" loading="lazy">
+                        {% else %}
+                        <div class="upcoming-placeholder"><i class="bi bi-building"></i></div>
+                        {% endif %}
+                        <span class="upcoming-badge">Upcoming</span>
+                    </div>
+                    <div class="upcoming-card-body">
+                        <span class="upcoming-type">{{ project.get_property_type_display }}</span>
+                        <h5>{{ project.title }}</h5>
+                        <p class="upcoming-location"><i class="bi bi-geo-alt-fill"></i> {{ project.location }}, Ahmedabad</p>
+                        <p class="upcoming-desc">{{ project.short_description|truncatewords:18 }}</p>
+                        <a href="{{ project.get_absolute_url }}" class="upcoming-link">View Details <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-4" data-aos="fade-up">
+                <p class="text-muted">New upcoming projects in Ahmedabad will be announced soon.</p>
+                <a href="{% url 'projects:contact' %}" class="btn btn-gold mt-2">Register Your Interest</a>
+            </div>
+            {% endfor %}
+        </div>
+        {% if upcoming_projects %}
+        <div class="text-center mt-4" data-aos="fade-up">
+            <a href="{% url 'projects:project_list' %}?phase=upcoming" class="view-all-link">View All Upcoming Projects <i class="bi bi-arrow-right"></i></a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ===== WHY CHOOSE US ===== -->
+<section class="why-section py-5">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <div class="section-label justify-content-center"><span class="gold-line"></span> WHY CHOOSE US</div>
+            <h2 class="section-heading">The <span class="text-gold">Premier</span> Difference</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4" data-aos="fade-up">
+                <div class="why-card-premium"><div class="why-icon-gold"><i class="bi bi-shield-check"></i></div><h5>Quality Construction</h5><p>RERA registered with superior build standards and transparent dealings.</p></div>
+            </div>
+            <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="why-card-premium"><div class="why-icon-gold"><i class="bi bi-clock-history"></i></div><h5>On-Time Delivery</h5><p>Committed to timely project completion without compromising quality.</p></div>
+            </div>
+            <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="200">
+                <div class="why-card-premium"><div class="why-icon-gold"><i class="bi bi-palette"></i></div><h5>Modern Design</h5><p>Contemporary architecture with smart layouts and premium finishes.</p></div>
+            </div>
+            <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="300">
+                <div class="why-card-premium"><div class="why-icon-gold"><i class="bi bi-currency-rupee"></i></div><h5>Affordable Pricing</h5><p>Competitive pricing with flexible payment plans for every budget.</p></div>
+            </div>
+            <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="400">
+                <div class="why-card-premium"><div class="why-icon-gold"><i class="bi bi-heart"></i></div><h5>Customer Satisfaction</h5><p>Dedicated support team ensuring a smooth buying experience.</p></div>
+            </div>
+            <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="500">
+                <div class="why-card-premium"><div class="why-icon-gold"><i class="bi bi-people-fill"></i></div><h5>Trusted by Thousands</h5><p>5000+ happy families across multiple cities trust our brand.</p></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== GALLERY PREVIEW ===== -->
+{% if gallery_images %}
+<section class="gallery-preview py-5 bg-cream">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4" data-aos="fade-up">
+            <div>
+                <div class="section-label"><span class="gold-line"></span> GALLERY</div>
+                <h2 class="section-heading mb-0">Project <span class="text-gold">Gallery</span></h2>
+            </div>
+            <a href="{% url 'projects:gallery' %}" class="view-all-link">View Full Gallery <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="row g-3" data-aos="fade-up">
+            {% for img in gallery_images|slice:":8" %}
+            <div class="col-6 col-md-3">
+                <a href="{{ img.image.url }}" class="gallery-lightbox glightbox" data-gallery="home-gallery" data-title="{{ img.project.title }}">
+                    <div class="gallery-thumb-wrap">
+                        <img src="{{ img.image.url }}" alt="{{ img.caption|default:img.project.title }}" loading="lazy" class="gallery-thumb-img">
+                        <div class="gallery-thumb-overlay"><i class="bi bi-zoom-in"></i></div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ===== TESTIMONIALS ===== -->
+{% if testimonials %}
+<section class="testimonial-section py-5">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <div class="section-label justify-content-center"><span class="gold-line"></span> TESTIMONIALS</div>
+            <h2 class="section-heading">What Our <span class="text-gold">Clients Say</span></h2>
+        </div>
+        <div class="swiper testimonialSwiper" data-aos="fade-up">
+            <div class="swiper-wrapper">
+                {% for t in testimonials %}
+                <div class="swiper-slide">
+                    <div class="testimonial-premium">
+                        <div class="stars mb-3">{% for i in "12345" %}<i class="bi bi-star{% if forloop.counter <= t.rating %}-fill{% endif %}"></i>{% endfor %}</div>
+                        <p>"{{ t.content }}"</p>
+                        <div class="author">
+                            {% if t.image %}<img src="{{ t.image.url }}" alt="{{ t.name }}">{% else %}<div class="author-ph">{{ t.name|first }}</div>{% endif %}
+                            <div><strong>{{ t.name }}</strong><small>{{ t.designation }}</small></div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="swiper-pagination"></div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ===== CTA ===== -->
+<section class="cta-premium py-5">
+    <div class="container text-center" data-aos="zoom-in">
+        <h2>Let's Build Your <span class="text-gold">Dream</span> Together</h2>
+        <p>Get in touch with our expert team and find the perfect property for your family.</p>
+        <a href="{% url 'projects:contact' %}" class="btn btn-gold btn-lg">Contact Us Today</a>
+    </div>
+</section>
+
+<!-- ===== QUICK INQUIRY ===== -->
+<section class="inquiry-section py-5 bg-cream">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7" data-aos="fade-up">
+                <div class="inquiry-box">
+                    <h4 class="text-center fw-bold mb-4">Quick Inquiry</h4>
+                    <form id="generalInquiryForm" method="post" action="{% url 'projects:general_inquiry' %}" data-ajax="true">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-md-6"><input type="text" name="name" class="form-control" placeholder="Full Name" required></div>
+                            <div class="col-md-6"><input type="email" name="email" class="form-control" placeholder="Email" required></div>
+                            <div class="col-md-6"><input type="tel" name="phone" class="form-control" placeholder="Phone" required></div>
+                            <div class="col-md-6"><input type="text" name="message" class="form-control" placeholder="Message"></div>
+                        </div>
+                        <div id="generalInquiryAlert" class="alert d-none mt-3"></div>
+                        <button type="submit" class="btn btn-navy w-100 mt-3"><span class="submit-text">Submit Inquiry</span><span class="spinner-border spinner-border-sm d-none"></span></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

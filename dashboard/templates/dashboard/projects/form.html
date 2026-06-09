@@ -1,0 +1,151 @@
+{% extends 'dashboard/base.html' %}
+
+{% block page_title %}{% if object %}Edit Project{% else %}Add Project{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0">{% if object %}Edit Project{% else %}Add New Project{% endif %}</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data" class="ajax-form" data-redirect="{% url 'dashboard:project_list' %}">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label">Title *</label>
+                            {{ form.title }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Slug</label>
+                            {{ form.slug }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Short Description *</label>
+                            {{ form.short_description }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Description *</label>
+                            {{ form.description }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Status</label>
+                            {{ form.status }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Property Type</label>
+                            {{ form.property_type }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Possession Date</label>
+                            {{ form.possession_date }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Location *</label>
+                            {{ form.location }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">City *</label>
+                            {{ form.city }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">State *</label>
+                            {{ form.state }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Price From</label>
+                            {{ form.price_from }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Price To</label>
+                            {{ form.price_to }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Price Display</label>
+                            {{ form.price_display }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Total Units</label>
+                            {{ form.total_units }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Area (sq.ft.)</label>
+                            {{ form.area_sqft }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Featured Image {% if not object %}*{% endif %}</label>
+                            {{ form.featured_image }}
+                            {% if object.featured_image %}
+                            <img src="{{ object.featured_image.url }}" class="mt-2 rounded" width="120" alt="">
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Brochure (PDF)</label>
+                            {{ form.brochure }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Floor Plan</label>
+                            {{ form.floor_plan }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Gallery Images (Multiple)</label>
+                            <input type="file" name="gallery_images" class="form-control" multiple accept="image/*">
+                            {% if gallery_images %}
+                            <div class="d-flex flex-wrap gap-2 mt-2">
+                                {% for img in gallery_images %}
+                                <img src="{{ img.image.url }}" width="80" height="60" class="rounded object-fit-cover" alt="">
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Amenities (comma-separated)</label>
+                            {{ form.amenities }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Google Map URL</label>
+                            {{ form.map_url }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Latitude</label>
+                            {{ form.latitude }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Longitude</label>
+                            {{ form.longitude }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Meta Title</label>
+                            {{ form.meta_title }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Meta Description</label>
+                            {{ form.meta_description }}
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check">
+                                {{ form.is_featured }}
+                                <label class="form-check-label">Featured Project</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check">
+                                {{ form.is_active }}
+                                <label class="form-check-label">Active</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <span class="submit-text">{% if object %}Update{% else %}Create{% endif %} Project</span>
+                            <span class="spinner-border spinner-border-sm d-none"></span>
+                        </button>
+                        <a href="{% url 'dashboard:project_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

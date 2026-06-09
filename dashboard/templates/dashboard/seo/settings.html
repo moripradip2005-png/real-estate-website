@@ -1,0 +1,41 @@
+{% extends 'dashboard/base.html' %}
+
+{% block page_title %}SEO Settings{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent">
+                <h5 class="fw-bold mb-0">SEO & Sitemap Configuration</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" class="ajax-form">
+                    {% csrf_token %}
+                    <div class="mb-3"><label class="form-label">Company Name</label>{{ form.company_name }}</div>
+                    <div class="mb-3"><label class="form-label">Tagline</label>{{ form.tagline }}</div>
+                    <div class="mb-3"><label class="form-label">Default Meta Title</label>{{ form.meta_title }}</div>
+                    <div class="mb-3"><label class="form-label">Default Meta Description</label>{{ form.meta_description }}</div>
+                    <div class="mb-3">
+                        <div class="form-check">{{ form.sitemap_enabled }}<label class="form-check-label">Enable Sitemap</label></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Custom robots.txt</label>
+                        {{ form.robots_txt_content }}
+                        <small class="text-muted">Leave blank to use default robots.txt</small>
+                    </div>
+                    <hr>
+                    <div class="mb-3"><label class="form-label">Google Maps API Key</label>{{ form.google_maps_api_key }}</div>
+                    <div class="mb-3"><label class="form-label">Google Maps Embed URL</label>{{ form.google_maps_embed_url }}</div>
+                    <div class="alert alert-info small">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Sitemap available at: <a href="/sitemap.xml" target="_blank">/sitemap.xml</a> |
+                        Robots at: <a href="/robots.txt" target="_blank">/robots.txt</a>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save SEO Settings</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

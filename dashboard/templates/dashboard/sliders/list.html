@@ -1,0 +1,90 @@
+{% extends 'dashboard/base.html' %}
+
+{% block page_title %}Hero Slider Management{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <p class="text-muted mb-0">Drag rows to reorder. Lower order appears first.</p>
+    <a href="{% url 'dashboard:slider_add' %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i>Add Slide
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="sliderTable">
+                <thead class="table-light">
+                    <tr>
+                        <th width="40"></th>
+                        <th>Preview</th>
+                        <th>Title</th>
+                        <th>Order</th>
+                        <th>Active</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="sliderSortable">
+                    {% for slide in sliders %}
+                    <tr data-id="{{ slide.pk }}">
+                        <td class="text-muted drag-handle" style="cursor:grab"><i class="bi bi-grip-vertical"></i></td>
+                        <td>
+                            {% if slide.image %}
+                            <img src="{{ slide.image.url }}" width="100" height="56" class="rounded object-fit-cover" alt="">
+                            {% endif %}
+                        </td>
+                        <td class="fw-semibold">{{ slide.title }}</td>
+                        <td>{{ slide.display_order }}</td>
+                        <td>
+                            {% if slide.is_active %}<span class="badge bg-success">Active</span>
+                            {% else %}<span class="badge bg-secondary">Disabled</span>{% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'dashboard:slider_edit' slide.pk %}" class="btn btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                                <button class="btn btn-outline-danger btn-delete"
+                                        data-url="{% url 'dashboard:slider_delete' slide.pk %}"
+                                        data-name="{{ slide.title }}"><i class="bi bi-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center py-4 text-muted">No slides yet. Add your first hero slide.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const tbody = document.getElementById('sliderSortable');
+    if (!tbody) return;
+    let dragRow = null;
+    tbody.querySelectorAll('tr').forEach(function(row) {
+        row.draggable = true;
+        row.addEventListener('dragstart', function() { dragRow = row; row.classList.add('table-active'); });
+        row.addEventListener('dragend', function() { row.classList.remove('table-active'); saveOrder(); });
+        row.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            if (dragRow && dragRow !== row) {
+                const rect = row.getBoundingClientRect();
+                const next = (e.clientY - rect.top) > rect.height / 2;
+                tbody.insertBefore(dragRow, next ? row.nextSibling : row);
+            }
+        });
+    });
+    function saveOrder() {
+        const order = Array.from(tbody.querySelectorAll('tr')).map(function(r) { return r.dataset.id; });
+        fetch('{% url "dashboard:slider_reorder" %}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}', 'X-Requested-With': 'XMLHttpRequest' },
+            body: JSON.stringify({ order: order }),
+        });
+    }
+});
+</script>
+{% endblock %}

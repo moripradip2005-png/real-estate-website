@@ -1,0 +1,64 @@
+{% extends 'dashboard/base.html' %}
+
+{% block page_title %}Testimonials{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-end mb-4">
+    <a href="{% url 'dashboard:testimonial_add' %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i>Add Testimonial
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" id="dataTable">
+                <thead>
+                    <tr>
+                        <th>Photo</th>
+                        <th>Name</th>
+                        <th>Designation</th>
+                        <th>Rating</th>
+                        <th>Active</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in testimonials %}
+                    <tr>
+                        <td>
+                            {% if t.image %}
+                            <img src="{{ t.image.url }}" width="40" height="40" class="rounded-circle object-fit-cover" alt="">
+                            {% else %}
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width:40px;height:40px;">
+                                {{ t.name|first }}
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td class="fw-semibold">{{ t.name }}</td>
+                        <td>{{ t.designation|default:"-" }}</td>
+                        <td>
+                            {% for i in "12345" %}
+                            <i class="bi bi-star{% if forloop.counter <= t.rating %}-fill text-warning{% endif %}"></i>
+                            {% endfor %}
+                        </td>
+                        <td>
+                            {% if t.is_active %}<span class="badge bg-success">Yes</span>
+                            {% else %}<span class="badge bg-secondary">No</span>{% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'dashboard:testimonial_edit' t.pk %}" class="btn btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                                <button class="btn btn-outline-danger btn-delete"
+                                        data-url="{% url 'dashboard:testimonial_delete' t.pk %}"
+                                        data-name="{{ t.name }}"><i class="bi bi-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

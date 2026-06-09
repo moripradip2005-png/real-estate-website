@@ -1,0 +1,22 @@
+<div class="premium-project-card">
+    <div class="ppc-image">
+        {% if project.featured_image %}
+        <img src="{{ project.featured_image.url }}" alt="{{ project.title }}" loading="lazy">
+        {% else %}
+        <div class="ppc-placeholder"><i class="bi bi-building"></i></div>
+        {% endif %}
+        <span class="ppc-status status-{{ project.status }}">{{ project.get_status_display }}</span>
+        <div class="ppc-overlay">
+            <a href="{{ project.get_absolute_url }}" class="ppc-view-btn"><i class="bi bi-arrow-right"></i></a>
+        </div>
+    </div>
+    <div class="ppc-body">
+        <span class="ppc-type">{{ project.get_property_type_display }}</span>
+        <h5>{{ project.title }}</h5>
+        <p class="ppc-location"><i class="bi bi-geo-alt-fill"></i> {{ project.location }}, {{ project.city }}</p>
+        {% if project.price_display or project.price_from %}
+        <p class="ppc-price">{% if project.price_display %}{{ project.price_display }}{% else %}From ₹{{ project.price_from|floatformat:0 }}{% endif %}</p>
+        {% endif %}
+        <a href="{{ project.get_absolute_url }}" class="ppc-link">View Details <i class="bi bi-arrow-right"></i></a>
+    </div>
+</div>

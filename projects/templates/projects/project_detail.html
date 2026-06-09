@@ -1,0 +1,247 @@
+{% extends 'projects/base.html' %}
+
+{% block og_image %}
+{% if project.featured_image %}
+<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ project.featured_image.url }}">
+{% endif %}
+{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Residence",
+    "name": "{{ project.title }}",
+    "description": "{{ project.short_description|escapejs }}",
+    "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "{{ project.city }}",
+        "addressRegion": "{{ project.state }}",
+        "streetAddress": "{{ project.location }}"
+    }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<section class="bg-light py-3">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'projects:home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'projects:project_list' %}">Projects</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ project.title }}</li>
+            </ol>
+        </nav>
+    </div>
+</section>
+
+<!-- Project Header -->
+<section class="py-4">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <span class="badge {{ project.status_badge_class }} mb-2">{{ project.get_status_display }}</span>
+                <h1 class="fw-bold">{{ project.title }}</h1>
+                <p class="text-muted fs-5">
+                    <i class="bi bi-geo-alt-fill text-primary me-1"></i>
+                    {{ project.location }}, {{ project.city }}, {{ project.state }}
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                {% if project.price_display %}
+                <h3 class="text-primary fw-bold">{{ project.price_display }}</h3>
+                {% elif project.price_from %}
+                <h3 class="text-primary fw-bold">From ₹{{ project.price_from|floatformat:0 }}</h3>
+                {% endif %}
+                {% if project.brochure %}
+                <a href="{{ project.brochure.url }}" class="btn btn-outline-primary mt-2" download>
+                    <i class="bi bi-download me-1"></i> Download Brochure
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Image -->
+{% if project.featured_image %}
+<section class="mb-4">
+    <div class="container">
+        <img src="{{ project.featured_image.url }}" alt="{{ project.title }}"
+             class="img-fluid rounded-3 shadow w-100" style="max-height:500px;object-fit:cover;">
+    </div>
+</section>
+{% endif %}
+
+<section class="py-4">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Main Content -->
+            <div class="col-lg-8">
+                <!-- Quick Info -->
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-md-3">
+                        <div class="info-box text-center p-3 bg-light rounded-3">
+                            <i class="bi bi-building text-primary fs-4"></i>
+                            <p class="mb-0 small text-muted">Type</p>
+                            <strong>{{ project.get_property_type_display }}</strong>
+                        </div>
+                    </div>
+                    {% if project.area_sqft %}
+                    <div class="col-6 col-md-3">
+                        <div class="info-box text-center p-3 bg-light rounded-3">
+                            <i class="bi bi-arrows-angle-expand text-primary fs-4"></i>
+                            <p class="mb-0 small text-muted">Area</p>
+                            <strong>{{ project.area_sqft }}</strong>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if project.total_units %}
+                    <div class="col-6 col-md-3">
+                        <div class="info-box text-center p-3 bg-light rounded-3">
+                            <i class="bi bi-houses text-primary fs-4"></i>
+                            <p class="mb-0 small text-muted">Units</p>
+                            <strong>{{ project.total_units }}</strong>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if project.possession_date %}
+                    <div class="col-6 col-md-3">
+                        <div class="info-box text-center p-3 bg-light rounded-3">
+                            <i class="bi bi-calendar-check text-primary fs-4"></i>
+                            <p class="mb-0 small text-muted">Possession</p>
+                            <strong>{{ project.possession_date|date:"M Y" }}</strong>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Description -->
+                <div class="mb-4">
+                    <h3 class="fw-bold mb-3">About This Project</h3>
+                    <div class="text-muted">{{ project.description|linebreaks }}</div>
+                </div>
+
+                <!-- Amenities -->
+                {% if project.get_amenities_list %}
+                <div class="mb-4">
+                    <h3 class="fw-bold mb-3">Amenities</h3>
+                    <div class="row g-2">
+                        {% for amenity in project.get_amenities_list %}
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                <span>{{ amenity }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Image Gallery -->
+                {% if project.images.all %}
+                <div class="mb-4">
+                    <h3 class="fw-bold mb-3">Gallery</h3>
+                    <div class="row g-3" id="projectGallery">
+                        {% for image in project.images.all %}
+                        <div class="col-md-4">
+                            <a href="{{ image.image.url }}" class="glightbox"
+                               data-gallery="project-gallery" data-title="{{ image.caption|default:project.title }}">
+                                <div class="gallery-thumb-wrap">
+                                    <img src="{{ image.image.url }}" alt="{{ image.caption|default:project.title }}"
+                                         class="gallery-thumb-img" loading="lazy">
+                                    <div class="gallery-thumb-overlay"><i class="bi bi-zoom-in"></i></div>
+                                </div>
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Google Map -->
+                {% if project.latitude and project.longitude or site_settings.google_maps_embed_url %}
+                <div class="mb-4">
+                    <h3 class="fw-bold mb-3">Location</h3>
+                    <div class="map-container rounded-3 overflow-hidden shadow-sm">
+                        {% if site_settings.google_maps_embed_url %}
+                        <iframe src="{{ site_settings.google_maps_embed_url }}" width="100%" height="400"
+                                style="border:0;" allowfullscreen="" loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        {% elif project.latitude and project.longitude %}
+                        <iframe
+                            src="https://maps.google.com/maps?q={{ project.latitude }},{{ project.longitude }}&z=15&output=embed"
+                            width="100%" height="400" style="border:0;" allowfullscreen="" loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Sidebar - Inquiry Form -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm border-0 sticky-top" style="top:80px;">
+                    <div class="card-body p-4">
+                        <h4 class="fw-bold mb-3">Interested in this project?</h4>
+                        <p class="text-muted small">Fill out the form below and our team will get back to you shortly.</p>
+                        <form id="projectInquiryForm" method="post"
+                              action="{% url 'projects:project_inquiry' project.slug %}" data-ajax="true">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="id_name" class="form-label">Full Name *</label>
+                                {{ inquiry_form.name }}
+                            </div>
+                            <div class="mb-3">
+                                <label for="id_email" class="form-label">Email *</label>
+                                {{ inquiry_form.email }}
+                            </div>
+                            <div class="mb-3">
+                                <label for="id_phone" class="form-label">Phone *</label>
+                                {{ inquiry_form.phone }}
+                            </div>
+                            <div class="mb-3">
+                                <label for="id_message" class="form-label">Message</label>
+                                {{ inquiry_form.message }}
+                            </div>
+                            <div id="inquiryAlert" class="alert d-none" role="alert"></div>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <span class="submit-text">Submit Inquiry</span>
+                                <span class="spinner-border spinner-border-sm d-none" role="status"></span>
+                            </button>
+                        </form>
+                        <hr>
+                        <div class="text-center">
+                            <p class="mb-2 text-muted">Or call us directly</p>
+                            <a href="tel:{{ site_settings.phone }}" class="btn btn-outline-primary w-100">
+                                <i class="bi bi-telephone-fill me-1"></i>{{ site_settings.phone }}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Related Projects -->
+{% if related_projects %}
+<section class="py-5 bg-light">
+    <div class="container">
+        <h3 class="fw-bold mb-4">Related Projects in {{ project.city }}</h3>
+        <div class="row g-4">
+            {% for related in related_projects %}
+            <div class="col-md-6 col-lg-4">
+            {% with project=related %}
+            {% include 'projects/partials/project_card.html' %}
+            {% endwith %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

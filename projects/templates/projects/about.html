@@ -1,0 +1,82 @@
+{% extends 'projects/base.html' %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <div class="section-label"><span class="gold-line"></span> ABOUT US</div>
+        <h1 class="page-hero-title">About <span class="text-gold">{{ site_settings.company_name }}</span></h1>
+        <p class="page-hero-desc">Building trust through quality construction in Ahmedabad, Gujarat</p>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6" data-aos="fade-right">
+                <h2 class="section-heading">Welcome to {{ site_settings.company_name }}</h2>
+                <div class="section-desc">
+                    {% if site_settings.about_text %}
+                    {{ site_settings.about_text|linebreaks }}
+                    {% else %}
+                    <p>We are a leading real estate builder in Ahmedabad, Gujarat, committed to delivering premium residential and commercial projects. With years of experience and a passion for excellence, we transform visions into landmark developments.</p>
+                    <p>Our team of skilled professionals ensures every project meets the highest standards of quality, design, and customer satisfaction across Ahmedabad and Gujarat.</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6" data-aos="fade-left">
+                <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800&q=80"
+                     alt="UNIC Property Management Ahmedabad" class="img-fluid rounded-4 shadow-lg" loading="lazy">
+            </div>
+        </div>
+    </div>
+</section>
+
+{% include 'projects/partials/directors_section.html' %}
+
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <h2 class="section-heading">Why Choose Us</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3" data-aos="fade-up">
+                <div class="why-card-premium text-center">
+                    <div class="why-icon-gold"><i class="bi bi-shield-check"></i></div>
+                    <h5>Trusted Quality</h5>
+                    <p>RERA registered projects in Ahmedabad with transparent dealings.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="100">
+                <div class="why-card-premium text-center">
+                    <div class="why-icon-gold"><i class="bi bi-geo-alt"></i></div>
+                    <h5>Prime Locations</h5>
+                    <p>Strategically located projects across Ahmedabad, Gujarat.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="200">
+                <div class="why-card-premium text-center">
+                    <div class="why-icon-gold"><i class="bi bi-clock-history"></i></div>
+                    <h5>Timely Delivery</h5>
+                    <p>On-time project completion with no compromise on quality.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="300">
+                <div class="why-card-premium text-center">
+                    <div class="why-icon-gold"><i class="bi bi-headset"></i></div>
+                    <h5>24/7 Support</h5>
+                    <p>Dedicated customer support for every step of your journey.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta-premium py-5">
+    <div class="container text-center" data-aos="zoom-in">
+        <h2>Ready to Start Your Journey?</h2>
+        <p>Explore our projects in Ahmedabad or get in touch with our team today.</p>
+        <a href="{% url 'projects:project_list' %}" class="btn btn-gold btn-lg me-2">View Projects</a>
+        <a href="{% url 'projects:contact' %}" class="btn btn-outline-hero btn-lg">Contact Us</a>
+    </div>
+</section>
+{% endblock %}

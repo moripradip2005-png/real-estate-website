@@ -1,0 +1,80 @@
+{% extends 'dashboard/base.html' %}
+
+{% block page_title %}Project Management{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div class="d-flex gap-2 flex-wrap">
+        <form method="get" class="d-flex gap-2">
+            <input type="text" name="q" class="form-control form-control-sm" placeholder="Search..." value="{{ search_query }}">
+            <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">All Status</option>
+                {% for val, label in status_choices %}
+                <option value="{{ val }}" {% if current_status == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+    <a href="{% url 'dashboard:project_add' %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i>Add Project
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" id="dataTable">
+                <thead>
+                    <tr>
+                        <th>Thumbnail</th>
+                        <th>Title</th>
+                        <th>Status</th>
+                        <th>City</th>
+                        <th>Featured</th>
+                        <th>Active</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for project in projects %}
+                    <tr>
+                        <td>
+                            {% if project.featured_image %}
+                            <img src="{{ project.featured_image.url }}" width="50" height="40" class="rounded object-fit-cover" alt="">
+                            {% else %}
+                            <div class="bg-secondary rounded d-flex align-items-center justify-content-center" style="width:50px;height:40px;">
+                                <i class="bi bi-image text-white"></i>
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td class="fw-semibold">{{ project.title }}</td>
+                        <td><span class="badge {{ project.status_badge_class }}">{{ project.get_status_display }}</span></td>
+                        <td>{{ project.city }}</td>
+                        <td>{% if project.is_featured %}<i class="bi bi-star-fill text-warning"></i>{% else %}-{% endif %}</td>
+                        <td>
+                            {% if project.is_active %}
+                            <span class="badge bg-success">Active</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'dashboard:project_edit' project.pk %}" class="btn btn-outline-primary" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <button class="btn btn-outline-danger btn-delete" title="Delete"
+                                        data-url="{% url 'dashboard:project_delete' project.pk %}"
+                                        data-name="{{ project.title }}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

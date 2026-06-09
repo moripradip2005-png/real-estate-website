@@ -1,0 +1,32 @@
+<li class="nav-item dropdown mega-dropdown">
+    <a class="nav-link dropdown-toggle {% if request.resolver_match.url_name == 'project_list' %}active{% endif %}"
+       href="{% url 'projects:project_list' %}" role="button"
+       data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+        Projects
+    </a>
+    <div class="dropdown-menu mega-menu p-0 border-0 shadow-lg">
+        <div class="mega-menu-inner">
+            <div class="row g-0">
+                <div class="col-lg-6 mega-col">
+                    <h6 class="mega-heading"><i class="bi bi-house-door me-2"></i>Residential Projects</h6>
+                    <ul class="mega-links list-unstyled mb-0">
+                        <li><a href="{% url 'projects:project_list' %}?category=residential&phase=ready">Ready To Move Projects</a></li>
+                        <li><a href="{% url 'projects:project_list' %}?category=residential&phase=under_construction">Under Construction Projects</a></li>
+                        <li><a href="{% url 'projects:project_list' %}?category=residential&phase=upcoming">Upcoming Projects</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-6 mega-col mega-col-border">
+                    <h6 class="mega-heading"><i class="bi bi-building me-2"></i>Commercial Projects</h6>
+                    <ul class="mega-links list-unstyled mb-0">
+                        <li><a href="{% url 'projects:project_list' %}?category=commercial&phase=ready">Ready To Move Projects</a></li>
+                        <li><a href="{% url 'projects:project_list' %}?category=commercial&phase=under_construction">Under Construction Projects</a></li>
+                        <li><a href="{% url 'projects:project_list' %}?category=commercial&phase=upcoming">Upcoming Projects</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mega-footer">
+                <a href="{% url 'projects:project_list' %}">View All Projects in Ahmedabad <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+</li>

@@ -1,0 +1,52 @@
+<section class="directors-section py-5 {% if bg_class %}{{ bg_class }}{% else %}bg-cream{% endif %}">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <div class="section-label justify-content-center"><span class="gold-line"></span> LEADERSHIP</div>
+            <h2 class="section-heading">Our <span class="text-gold">Directors</span></h2>
+            <p class="section-subtitle">Meet the visionaries behind {{ site_settings.company_name }}, Ahmedabad</p>
+        </div>
+        <div class="row g-4 justify-content-center">
+            {% for director in directors %}
+            <div class="col-md-6 col-lg-5" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+                <div class="director-card">
+                    <div class="director-photo">
+                        {% if director.image %}
+                        <img src="{{ director.image.url }}" alt="{{ director.name }}" loading="lazy">
+                        {% else %}
+                        <div class="director-placeholder">{{ director.name|first }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="director-info">
+                        <h4>{{ director.name }}</h4>
+                        <span class="director-role">{{ director.designation }}</span>
+                        {% if director.bio %}
+                        <p>{{ director.bio }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-md-6 col-lg-5" data-aos="fade-up">
+                <div class="director-card">
+                    <div class="director-photo"><div class="director-placeholder">R</div></div>
+                    <div class="director-info">
+                        <h4>Rajesh Mehta</h4>
+                        <span class="director-role">Managing Director</span>
+                        <p>Leading UNIC Property Management with 20+ years of experience in Ahmedabad's real estate market.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-5" data-aos="fade-up" data-aos-delay="100">
+                <div class="director-card">
+                    <div class="director-photo"><div class="director-placeholder">P</div></div>
+                    <div class="director-info">
+                        <h4>Priya Mehta</h4>
+                        <span class="director-role">Director — Operations</span>
+                        <p>Overseeing project delivery and customer relations across all residential and commercial developments in Gujarat.</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>

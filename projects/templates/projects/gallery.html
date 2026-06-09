@@ -1,0 +1,44 @@
+{% extends 'projects/base.html' %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <div class="section-label"><span class="gold-line"></span> GALLERY</div>
+        <h1 class="page-hero-title">Project <span class="text-gold">Gallery</span></h1>
+        <p class="page-hero-desc">Explore our portfolio of premium developments</p>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <form method="get" class="mb-4 d-flex gap-2 flex-wrap">
+            <select name="project" class="form-select w-auto" onchange="this.form.submit()">
+                <option value="">All Projects</option>
+                {% for p in projects %}
+                <option value="{{ p.pk }}" {% if current_project == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.title }}</option>
+                {% endfor %}
+            </select>
+        </form>
+        <div class="row g-3">
+            {% for img in images %}
+            <div class="col-6 col-md-4 col-lg-3" data-aos="fade-up">
+                <a href="{{ img.image.url }}" class="glightbox gallery-lightbox" data-gallery="gallery" data-title="{{ img.project.title }} — {{ img.caption }}">
+                    <div class="gallery-thumb-wrap">
+                        <img src="{{ img.image.url }}" alt="{{ img.caption|default:img.project.title }}" loading="lazy" class="gallery-thumb-img">
+                        <div class="gallery-thumb-overlay">
+                            <i class="bi bi-zoom-in"></i>
+                            <span>{{ img.project.title }}</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5 text-muted">
+                <i class="bi bi-images display-3"></i>
+                <p class="mt-3">No gallery images yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
